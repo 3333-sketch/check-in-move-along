@@ -273,7 +273,7 @@ const POSE = {
   head:  {name:'머리에 손 올리기', guide:'한 손을 머리에 올리고 4초 기다려요', rec:false, cls:'머리에손'},
   arm:   {name:'팔 위로 들어 만세', guide:'잘 잤으면 두 팔을 위로 올리고 4초 기다려요', cls:'팔위로'},
   circle:{name:'양손 모아 내밀기', guide:'두 손등이 보이게 모아 앞으로 내밀어요', rec:true, cls:'동그라미'},
-  ok:    {name:'OK 사인',      guide:'한 손으로 OK를 만들어 얼굴 옆에 들어요', rec:true, cls:'OK'},
+  ok:    {name:'OK 사인',      guide:'한 손으로 OK나 O 모양을 만들어 얼굴 옆에 들어요', rec:true, cls:'OK'},
   cheek: {name:'두 손 모아 볼에 대기', guide:'두 손을 모아 볼에 대요', rec:true, cls:'볼에손'},
   chest: {name:'가슴에 두 손',  guide:'두 손을 가슴에 얹어요', rec:true, cls:'가슴에손'},
   wave:  {name:'양손 흔들기',   guide:'두 손을 좌우로 흔들어요', cls:'손흔들기'}
@@ -287,7 +287,7 @@ const ITEM = {
   arm:      {label:'밤잠', poses:['arm'],   q:() => '어젯밤 잘 잤어요?', exercise:true},
   meal:     {label:'식사',   poses:['circle'], q:() => mealWord()+' 먹었어요?', yes:'식사했어요', no:'아직이에요'},
   med:      {label:'약',     poses:['ok'],     q:() => '약 먹었어요?', yes:'약 먹었어요', no:'아직이에요'},
-  sleep:    {label:'잠자리', poses:['cheek'],  q:() => '이제 잘 거예요?', yes:'잠자리에 들었어요', no:'아직이에요'},
+  sleep:    {label:'잠자리', poses:['cheek'],  q:() => '이제 잘 거예요?', yes:'잘게요', no:'아직이에요'},
   pain:     {label:'아픈 곳', poses:['head']},
   love:     {label:'긍정', poses:['chest'], reply:true},
   greet:    {label:'인사', poses:['wave'], reply:true},
@@ -366,7 +366,6 @@ const IC = {
       '<circle cx="24" cy="25" r="19" fill="'+PAL.sun+'"/>'+
       '<ellipse cx="17" cy="16.5" rx="4.5" ry="2.6" fill="'+PAL.hi+'" opacity=".75"/>'+
       '<circle cx="18" cy="23" r="2.4" fill="'+PAL.ink+'"/><circle cx="30" cy="23" r="2.4" fill="'+PAL.ink+'"/>'+
-      '<circle cx="14" cy="29" r="2.6" fill="'+PAL.blush+'" opacity=".8"/><circle cx="34" cy="29" r="2.6" fill="'+PAL.blush+'" opacity=".8"/>'+
       '<path d="M18 30q6 6 12 0" fill="none" stroke="'+PAL.ink+'" stroke-width="2.6" stroke-linecap="round"/>', c);
   },
   arm(v, c){
@@ -555,8 +554,13 @@ const CLIPS = {grandma:{}, grandson:{}};
 const CLIPTXT = {grandma:{}, grandson:{}};
 const CIDX = {};  /* 기록용: 날짜 → {항목: 대답 말} (영상이 있는 칸) */
 const CLIPCACHE = {};
-function getClip(role, k, item){
-  const key = role+'/'+k+'/'+item; if (CLIPCACHE[key]) return Promise.resolve(CLIPCACHE[key]);
+/* 같은 날 같은 항목에 다시 대답하면 영상이 새것으로 바뀌어요.
+   예전에는 처음 불러온 영상을 계속 기억해 두고 다시 꺼내 써서, 새 대답이 와도 처음 영상이 보였어요.
+   이제는 알고 있는 가장 최근 대답 시각(CLIPT)보다 오래된 영상이면 서버에서 다시 받아요 */
+const CLIPT = {};
+function getClip(role, k, item, minT){
+  const key = role+'/'+k+'/'+item, need = Math.max(minT || 0, CLIPT[key] || 0);
+  if (CLIPCACHE[key] && (CLIPCACHE[key].t || 0) >= need) return Promise.resolve(CLIPCACHE[key]);
   if (!SYNC.on) return Promise.resolve(null);
   return SYNC.root().child('clips/'+role+'/'+k+'/'+item).get().then(sn => { const v = sn.val(); if (v && v.frames) CLIPCACHE[key] = v; return v; }).catch(() => null);
 }  /* 영상마다 실제 대답 말 (답장할 때 무엇에 답했는지) */
@@ -664,12 +668,16 @@ function go(name){
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
 
+/* 시작하기 그림: 뽀글머리 할머니가 손 흔드는 모습 */
+const GRAN_WAVE = '<svg viewBox="0 0 140 140" aria-hidden="true"><path d="M28 140c0-24 18-38 42-38s42 14 42 38z" fill="#A6EEF0"/><line x1="98" y1="112" x2="114" y2="74" stroke="#A6EEF0" stroke-width="13" stroke-linecap="round"/><g transform="translate(22,19) scale(.96)"><circle cx="30" cy="40" r="10" fill="#C5CBD3"/><circle cx="39" cy="30" r="10.5" fill="#C5CBD3"/><circle cx="50" cy="26" r="11" fill="#C5CBD3"/><circle cx="61" cy="30" r="10.5" fill="#C5CBD3"/><circle cx="70" cy="40" r="10" fill="#C5CBD3"/><circle cx="26" cy="52" r="8.5" fill="#C5CBD3"/><circle cx="74" cy="52" r="8.5" fill="#C5CBD3"/><circle cx="50" cy="56" r="25" fill="#FFE1CC"/><circle cx="41" cy="56" r="2.8" fill="#4A2E1F"/><circle cx="59" cy="56" r="2.8" fill="#4A2E1F"/><circle cx="35.5" cy="64" r="3.6" fill="#FFB0BC"/><circle cx="64.5" cy="64" r="3.6" fill="#FFB0BC"/><path d="M44 66q6 5 12 0" fill="none" stroke="#4A2E1F" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#C5CBD3"/><circle cx="50" cy="35" r="7.5" fill="#C5CBD3"/><circle cx="62" cy="38" r="7" fill="#C5CBD3"/></g><g class="sb-wave"><rect x="105" y="44" width="5" height="16" rx="2.5" fill="#FFE1CC"/><rect x="110.5" y="41" width="5" height="18" rx="2.5" fill="#FFE1CC"/><rect x="116" y="42" width="5" height="17" rx="2.5" fill="#FFE1CC"/><rect x="121.5" y="46" width="4.6" height="14" rx="2.3" fill="#FFE1CC"/><ellipse cx="114" cy="64" rx="10.5" ry="9" fill="#FFE1CC"/><rect x="99" y="56" width="5" height="13" rx="2.5" transform="rotate(-35 101 62)" fill="#FFE1CC"/></g></svg>';
 function render(name){
   const me = OWNER, pt = other(me);
   $('navTheirLb').textContent = NAME[other(OWNER)];
   if (name === 'home'){
-    $('homeAsk').innerHTML = asked[me].map((a, i) => '<div class="card teal" style="display:flex;flex-direction:column;gap:10px"><span class="row" style="gap:12px">'+askIcon(a.id)+'<span style="display:flex;flex-direction:column"><span class="label">'+ga(pt)+' 물어봤어요</span><span style="font-size:26px;font-weight:700">'+esc(askText(a.id))+'</span></span></span><button class="btn primary" type="button" data-answer="'+i+'">대답하기</button></div>').join('');
-    $('startBtn').textContent = '시작하기';
+    $('homeAsk').innerHTML = asked[me].map((a, i) => '<div class="card teal" style="display:flex;flex-direction:column;gap:10px"><span class="row" style="gap:12px">'+askIcon(a.id)+'<span style="display:flex;flex-direction:column"><span style="font-size:19px;font-weight:400;color:#4E5968">'+ga(pt)+' 물어봤어요</span><span style="font-size:26px;font-weight:700">'+esc(askText(a.id))+'</span></span></span><button class="btn primary" type="button" data-answer="'+i+'">대답하기</button></div>').join('');
+    /* 질문이 없을 때는 [시작하기]를 크고 동그랗게, 화면 가운데에 손 흔드는 그림과 함께 */
+    const idle = !asked[me].length; $('s-home').classList.toggle('idle', idle);
+    $('startBtn').innerHTML = '<span class="sb-ic" aria-hidden="true">'+GRAN_WAVE+'</span><span>시작하기</span>';
     $('peerDot').classList.toggle('on', PEER_NEW);
   }
   if (name === 'my') renderToday('my', me, true);
@@ -833,7 +841,7 @@ function openQ(id){
   $('qText').textContent = it.q();
   $('qSub').textContent = it.exercise ? '잘 잔 만큼 팔을 들어 주세요' : '몸짓으로 대답해 주세요';
   $('answerBtn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>' + '몸짓으로 대답하기';
-  $('noBtn').textContent = it.exercise ? '나중에 할게요' : it.no;
+  $('noBtn').textContent = (it.exercise || id === 'condition') ? '나중에 할게요' : it.no;
   const q = asked[OWNER].map(a => a.id).filter(x => x !== 'pain'), all = q.indexOf(id) === -1 ? [id].concat(q) : q;
   $('qDots').innerHTML = all.map((x, i) => (i ? '<i></i>' : '')+'<span class="'+(x === id ? 'on' : isDone(OWNER, x) ? 'done' : '')+'">'+(i+1)+'</span>').join('');
   speak(it.q());
@@ -842,7 +850,7 @@ $('speakBtn').style.display = 'none';
 $('answerBtn').onclick = () => startPose(curQ, 'check');
 $('noBtn').onclick = () => {
   const it = ITEM[curQ];
-  if (it.exercise){ skipped[curQ] = true; go('home'); return; }
+  if (it.exercise || curQ === 'condition'){ skipped[curQ] = true; go('home'); return; }  /* '나중에 할게요': 대답하지 않고 홈으로 */
   today[OWNER][curQ] = 'no'; showSent(curQ, 'no');
 };
 
@@ -939,7 +947,7 @@ function showSent(id, v, extra){
     let word = id === 'condition' ? (v === 'yes' ? '괜찮아요' : '좀 힘들어요') : (v === 'yes' ? it.yes : it.no);
     sub = word; mirrorIc = IC[id](v, 'ic'); mirrorTx = '"'+word+'"' + (v === 'yes' && id !== 'condition' ? ' ✓' : '');
   }
-  if (!it.reply && !extra.ask){ asked[OWNER] = asked[OWNER].filter(a => a.id !== id); SYNC.answered(id); SYNC.saveToday(); }
+  if (!it.reply && !extra.ask){ asked[OWNER] = asked[OWNER].filter(a => a.id !== id); SYNC.answered(id); SYNC.saveToday(id); }
   if (!isG() && !it.reply && !extra.ask) deliver({type:'status', item:id, text:sub});
   if (fromPose && isG() && !extra.ask) REC.mark(id, v, extra, sub);
   if (id === 'pain' && isG() && !extra.ask) sendPainClip(sub);
@@ -1118,7 +1126,7 @@ function renderSettings(){
   $('poseList').innerHTML = ids.map(id => {
     const it = ITEM[id];
     const noPose = id === 'pain';  /* 아픈 곳은 포즈 없이 몸 그림으로 바로 */
-    const poses = noPose ? '' : it.poses.map(k => (it.poses.length > 1 ? '<span class="small" style="font-weight:700">'+(k === 'nod' ? '괜찮아요' : '좀 힘들어요')+'</span>' : '')+
+    const poses = noPose ? '' : it.poses.map(k => (it.poses.length > 1 ? '<span class="small pdesc">'+(k === 'nod' ? '괜찮아요' : '좀 힘들어요')+'</span>' : '')+
       '<label class="sr" for="nm-'+k+'">포즈 이름</label><input type="text" id="nm-'+k+'" data-name="'+k+'" value="'+esc(POSE[k].name)+'">').join('');
     return '<div class="prow"><div class="head">'+itemIcon(id)+'<span style="display:flex;flex-direction:column"><span class="label">'+esc(it.label)+(it.custom ? ' <span class="tag ok">추가한 포즈</span>' : '')+'</span><span class="small">'+esc(noPose ? '누르면 몸 그림이 바로 열려요' : it.custom ? NAME[other(OWNER)]+' 화면에 "'+it.label+'"가 떠요' : POSE[it.poses[0]].guide)+'</span></span></div>'+poses+
       '<div class="acts"'+(noPose ? ' style="grid-template-columns:1fr"' : '')+'>'+(noPose ? '' : '<button class="btn" type="button" data-try="'+id+'">수정</button>')+'<button class="btn del" type="button" data-del="'+id+'">삭제</button></div></div>';
@@ -1215,13 +1223,20 @@ const RULES = {
     const eOk = (e, w) => e && e.y < B.sy - .2*B.sw && Math.abs(e.x - hc.x) < 1.7*B.sw && (!w || w.y < B.sy);
     return wOk(B.lw || B.lw2) || wOk(B.rw || B.rw2) || eOk(B.lel, B.lw || B.lw2) || eOk(B.rel, B.rw || B.rw2);
   },
-  /* 두 손 모아 볼에 대기: 두 손목이 모두 보이고, 서로 가깝고, 둘 다 얼굴 옆(볼 높이)에 있어야 해요 */
+  /* 두 손 모아 볼에 대기: 두 손을 포개거나 모아서 얼굴(볼)에 대면 돼요.
+     두 손목이 모두 보이고(흐릿해도 됨), 서로 가깝고, 둘 다 얼굴 높이·얼굴 근처면 인식. 얼굴 가운데에 포개 대도 돼요 */
   cheek: B => {
     if (!(B.face && B.sc)) return false;
-    const lw = B.lw || B.lw2, rw = B.rw || B.rw2; if (!(lw && rw)) return false;
-    const near = w => w.y > B.face.y - .6*B.sc && w.y < B.face.y + .9*B.sc && Math.abs(w.x - B.face.x) > .12*B.sc && Math.abs(w.x - B.face.x) < 1.3*B.sc;
-    const side = w => Math.sign(w.x - B.face.x);  /* 두 손이 같은 쪽 볼에 모여 있어야 해요 */
-    return dd(lw, rw) < .45*B.sc && side(lw) === side(rw) && near(lw) && near(rw);
+    const lw = B.lw || B.lw2, rw = B.rw || B.rw2;
+    const near = w => w.y > B.face.y - .7*B.sc && w.y < B.face.y + 1.0*B.sc && Math.abs(w.x - B.face.x) < 1.3*B.sc;
+    if (lw && rw) return dd(lw, rw) < .6*B.sc && near(lw) && near(rw);   /* 양쪽 볼에 따로 대면 손목이 멀어서 빠져요 */
+    /* 두 손을 꼭 포개면 뒤쪽 손목이 가려져 안 잡혀요.
+       한 손목이 얼굴에 있고, 안 보이는 쪽 팔꿈치가 얼굴 쪽으로 접혀 올라와 있으면 '가려진 손'으로 봐요.
+       (그 손을 내리고 있으면 팔꿈치가 아래·바깥에 있어서 빠져요) */
+    const w = lw || rw, el = lw ? B.rel : B.lel;
+    if (!w || !el || !B.sw || !near(w)) return false;
+    const folded = el.y < B.sy + .75*B.sw && Math.abs(el.x - B.face.x) < .8*B.sw;
+    return folded;
   },
   chest: B => !!(B.sw && B.lw && B.rw) && [B.lw, B.rw].every(w => w.y > B.sy && w.y < B.sy + 1.3*B.sw && w.x > Math.min(B.ls.x, B.rs.x) - .1*B.sw && w.x < Math.max(B.ls.x, B.rs.x) + .1*B.sw) && dd(B.lw, B.rw) < .35*B.sw,
   /* 양손 모아 내밀기(몸 점): 두 손목이 가슴 높이에서 가깝고, 팔꿈치가 손목보다 바깥으로 벌어짐(보이면) */
@@ -1270,20 +1285,26 @@ function handInfo(list){
 const avgSize = H => H.reduce((a, h) => a + h.size, 0)/H.length;
 /* 손바닥·손등이 보이면 손이 넓게 보여요 (손날이면 좁아요) */
 const flatHand = h => dd(h.lm[5], h.lm[17]) > .5*h.size;
-/* 손등이 카메라를 보나: 검지 뿌리(5)가 새끼 뿌리(17)보다 다른 손 쪽에 있으면 손등 */
-const backOut = (h, o) => (h.lm[5].x - h.lm[17].x)*Math.sign(o.c.x - h.c.x) > 0;
+/* 손등이 카메라를 보나: 새끼 뿌리(17)가 검지 뿌리(5)보다 다른 손 쪽에 있으면 손등 (손바닥을 내 쪽으로 들면 엄지가 바깥) */
+const backOut = (h, o) => (h.lm[17].x - h.lm[5].x)*Math.sign(o.c.x - h.c.x) > 0;
 const HRULES = {
   /* 양손 모아 내밀기: 두 손이 서로 가까이, 얼굴보다 아래, 그리고 손등이 카메라를 봐야 해요.
      - 손날을 보이면 검지 뿌리(5)~새끼 뿌리(17)가 겹쳐 좁아 보여서 빼요
-     - 손등이 보이게 나란히 모으면 검지 쪽이 서로 마주 보고(안쪽), 손바닥이 보이면 새끼 쪽이 안쪽이 돼요 */
+     - 손등이 카메라를 보게 나란히 모으면 새끼 쪽이 서로 마주 보고(안쪽) 엄지·검지가 바깥, 손바닥이 보이면 그 반대예요 */
   circle: (H, B) => H.length >= 2 && dd(H[0].c, H[1].c) < 2.8*avgSize(H) && (!B.face || (H[0].c.y > B.face.y + 1.2*H[0].size && H[1].c.y > B.face.y + 1.2*H[1].size)) && H.every(flatHand) && backOut(H[0], H[1]) && backOut(H[1], H[0]),
-  /* OK: 엄지 끝과 검지 끝이 닿고, 중지·약지·새끼 중 2개 이상 펴짐 */
+  /* OK·O: 엄지 끝과 검지 끝이 닿아 동그라미를 만들면 돼요.
+     - OK: 나머지 손가락이 펴져 있어도 되고
+     - O: 나머지 손가락도 함께 접혀 있어도 돼요
+     다만 주먹(검지 끝이 손바닥 안으로 말려 들어감)은 빼요 */
   ok: H => H.some(h => { const L = h.lm, ext = (t, p) => dd(L[t], L[0]) > dd(L[p], L[0])*1.1;
-    return dd(L[4], L[8]) < .45*h.size && [ext(12, 10), ext(16, 14), ext(20, 18)].filter(Boolean).length >= 2; }),
+    if (dd(L[4], L[8]) >= .45*h.size) return false;
+    const others = [ext(12, 10), ext(16, 14), ext(20, 18)].filter(Boolean).length >= 2;
+    const ring = dd(L[8], L[0]) > .9*dd(L[5], L[0]) && dd(L[4], L[0]) > .8*dd(L[5], L[0]);  /* 동그라미가 손바닥 밖으로 나와 있음 */
+    return others || ring; }),
   /* 두 손 모아 볼에 대기: 두 손이 모두 보이고, 가깝고, 얼굴 높이·얼굴 옆 */
   cheek: (H, B) => { if (!B.face || !H.length) return false;
     const near = h => h.c.y > B.face.y - 2*h.size && h.c.y < B.face.y + 2.5*h.size && Math.abs(h.c.x - B.face.x) < 4.5*h.size;
-    if (H.length >= 2) return dd(H[0].c, H[1].c) < 3*avgSize(H) && H.every(near) && Math.sign(H[0].c.x - B.face.x) === Math.sign(H[1].c.x - B.face.x);
+    if (H.length >= 2) return dd(H[0].c, H[1].c) < 3*avgSize(H) && H.every(near);   /* 포개면 두 손이 겹쳐 가까워요 */
     /* 두 손을 딱 붙이면 손 인식이 한 손으로 합쳐 볼 때가 있어요 → 몸 점에서 두 손목이 다 보이면 두 손으로 쳐요 */
     return H.length === 1 && near(H[0]) && RULES.cheek(B); },
   /* 가슴에 두 손: 두 손이 가깝고 얼굴보다 확실히 아래, 가운데 */
@@ -1511,9 +1532,11 @@ const SYNC = {
       const x = {type:e.type, text:e.text || '', from:FROM_R[e.from], t:e.t, item:e.item, frames:e.frames, re:e.re || '', reItem:e.reItem || ''};
       if (e.type === 'clip' && e.item){
         const k = e.clip || keyOf(new Date(e.t));
-        if (!e.frames){ const v = await getClip(e.from, k, e.item); if (!v) return; x.frames = v.frames; }
-        if (k === dayKey()){ CLIPS[FROM_R[e.from]][e.item] = x.frames; CLIPTXT[FROM_R[e.from]][e.item] = e.text || ''; }
-        if (e.from === 'A'){ CIDX[k] = CIDX[k] || {}; CIDX[k][e.item] = e.text || ''; }
+        const ck = e.from+'/'+k+'/'+e.item; CLIPT[ck] = Math.max(CLIPT[ck] || 0, e.t || 0);
+        if (!e.frames){ const v = await getClip(e.from, k, e.item, e.t); if (!v) return; x.frames = v.frames; }
+        const newest = (e.t || 0) >= CLIPT[ck];   /* 더 최근 대답 영상이 이미 있으면 예전 것으로 덮지 않아요 */
+        if (newest && k === dayKey()){ CLIPS[FROM_R[e.from]][e.item] = x.frames; CLIPTXT[FROM_R[e.from]][e.item] = e.text || ''; }
+        if (newest && e.from === 'A'){ CIDX[k] = CIDX[k] || {}; CIDX[k][e.item] = e.text || ''; }
       }
       if (e.voice){ try { x.blob = await (await fetch(e.voice)).blob(); } catch(err){} }
       received[OWNER].push(x);
@@ -1544,7 +1567,10 @@ const SYNC = {
       this.first = false; refresh();
     });
   },
-  saveToday(){ if (!this.on) return; const v = Object.assign({}, today[OWNER]); this.root().child('days/'+dayKey()+'/'+R2[OWNER]).set(v); },
+  /* 방금 대답한 항목만 저장해요. 예전에는 그날 기록 전체를 이 기기에 있던 값으로 덮어써서,
+     다른 창·기기에 남아 있던 예전 값이 최근 대답을 되돌리는 일이 있었어요 */
+  saveToday(id){ if (!this.on) return; const ref = this.root().child('days/'+dayKey()+'/'+R2[OWNER]);
+    if (id && id in today[OWNER]) ref.update({[id]: today[OWNER][id]}); else ref.set(Object.assign({}, today[OWNER])); },
   stamp(who){ if (!this.on) return; this.root().child('stamps/'+R2[who]).transaction(n => (n || 0) + 1); },
   ask(who, id){ if (!this.on) return; this.root().child('asks/'+R2[who]+'/'+id).set({from:R2[OWNER], t:Date.now()}); },
   answered(id){ if (!this.on) return; this.root().child('asks/'+R2[OWNER]+'/'+id).remove(); },

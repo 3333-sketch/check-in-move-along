@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Check In, Move Along</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;550;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FFFFFF;--ink:#111111;--sub:#3D3D3D;--line:#BDBDBD;--teal:#B8F2F4;--teal-d:#006D73;--teal-xl:#E6FBFC;--red:#A51D25}
 *{box-sizing:border-box}
@@ -329,7 +329,7 @@ nav.bnav{border-top:1px solid var(--gray2);box-shadow:0 -2px 12px rgba(0,0,0,.04
 .who{transition:background .15s}
 .who:hover,.who:focus-visible{background:#C9F3F5;outline:none}
 .who-av{width:104px;height:104px;border-radius:999px;background:#fff;border:3px solid #01DCE3;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#006D73}
-.who-nm{font-size:36px;font-weight:800;color:#111}
+.who-nm{font-size:28px;font-weight:600;color:#111}
 #homePstate span{word-break:keep-all}
 .nmin{min-height:60px;border:2px solid #D1D6DB;border-radius:14px;padding:0 14px;font-size:22px;font-weight:700;background:#fff}
 .nmin:focus{outline:none;border-color:#006D73}
@@ -360,7 +360,7 @@ nav.bnav{max-width:var(--appw)}
   h2{font-size:30px}
   .who{min-height:180px;padding:20px 8px}
   .who-av{width:84px;height:84px;font-size:36px}
-  .who-nm{font-size:30px}
+  .who-nm{font-size:24px}
   .grid2{gap:10px}
 }
 /* 태블릿 */
@@ -377,7 +377,7 @@ nav.bnav{max-width:var(--appw)}
   .whos{gap:20px}
   .who{min-height:280px}
   .who-av{width:128px;height:128px;font-size:54px}
-  .who-nm{font-size:42px}
+  .who-nm{font-size:32px}
   .tabs{gap:10px}
 }
 /* 노트북: 하단 메뉴 → 왼쪽 세로 메뉴 */
@@ -544,6 +544,36 @@ nav.bnav{max-width:var(--appw)}
 .clipview.body .clipbody svg{width:100%;height:auto;max-height:min(50vh,460px)}
 .stat[data-pview]{cursor:pointer;position:relative}
 .stat[data-pview]:not(:disabled):hover{filter:brightness(.93)}
+#startBtn{gap:12px}
+#startBtn .sb-ic{display:block}
+#startBtn .sb-ic svg{width:72px;height:72px;display:block}
+#s-home:not(.idle) #startBtn .sb-ic{transform:translateY(-8px)}  /* 그림 아래쪽이 몸이라 살짝 올려 가운데로 */  /* 질문이 있을 때(넓은 버튼)도 할머니 그림 */
+#s-home.idle .homegap{display:none}
+#s-home.idle #startBtn{width:min(68vw,320px);height:min(68vw,320px);min-height:0 !important;border-radius:50%;align-self:center;margin:auto;flex-direction:column;gap:6px;padding:0 0 26px;font-size:34px !important;box-shadow:0 10px 30px rgba(0,109,115,.25)}
+#s-home.idle #startBtn .sb-ic{display:block}
+#s-home.idle #startBtn .sb-ic svg{width:min(34vw,150px);height:min(34vw,150px);display:block}
+.sb-wave{transform-origin:112px 72px;animation:sbwave 1.6s ease-in-out infinite}
+@keyframes sbwave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(12deg)}}
+/* 주아 묻기 화면 질문 글자: 얇고 작게 */
+#talkAsk .btn{font-weight:600 !important;font-size:19px !important}
+@media (min-width:1100px){ #talkAsk .btn{font-size:22px !important} }
+/* 안부 카드의 항목 이름(컨디션·아픈 곳 등)과 '할머니가 물어봤어요' 줄만: 얇고 작게 */
+.stat .lb{font-size:16px !important;font-weight:550 !important}
+.askcard .aq .small{font-size:15px !important;font-weight:400 !important}
+@media (min-width:1100px){
+  .stat .lb{font-size:18px !important}
+}
+/* 기록: 지난주·다음 주 글자를 '이번 주'와 같게 */
+.weeknav .btn{font-size:18px !important;font-weight:500 !important;color:#4E5968}
+@media (max-width:380px){ .weeknav .btn{font-size:16px !important} }
+/* 설정: 포즈 설명(괜찮아요/끄덕끄덕 등)만 작고 얇게 */
+.prow .pdesc{font-size:15px !important;font-weight:500 !important}
+.prow input[type=text]{font-size:18px !important;font-weight:500 !important;min-height:52px !important}
+/* 할머니 화면만 2px 크게: 주아의 안부 칸 이름, 포즈 화면의 포즈 이름 */
+#s-peer .stat .lb{font-size:18px !important}
+@media (min-width:1100px){ #s-peer .stat .lb{font-size:20px !important} }
+#s-pose .demo .cap small{font-size:20px !important}
+@media (orientation:portrait){ #s-pose .demo .cap small{font-size:18px !important} }
 </style>
 </head>
 <body>
@@ -572,7 +602,7 @@ nav.bnav{max-width:var(--appw)}
     </div>
     <span class="holdtip" id="holdTip" role="status"></span>
     <div id="homeAsk" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div style="flex:1"></div>
+    <div class="homegap" style="flex:1"></div>
     <button class="btn primary" type="button" id="startBtn" style="min-height:88px;font-size:28px">시작하기</button>
   </section>
 
