@@ -669,7 +669,7 @@ function go(name){
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.getAttribute('data-go')); });
 
 /* 시작하기 그림: 뽀글머리 할머니가 손 흔드는 모습 */
-const GRAN_WAVE = '<svg viewBox="0 0 140 140" aria-hidden="true"><path d="M28 140c0-24 18-38 42-38s42 14 42 38z" fill="#A6EEF0"/><line x1="98" y1="112" x2="114" y2="74" stroke="#A6EEF0" stroke-width="13" stroke-linecap="round"/><g transform="translate(22,19) scale(.96)"><circle cx="30" cy="40" r="10" fill="#C5CBD3"/><circle cx="39" cy="30" r="10.5" fill="#C5CBD3"/><circle cx="50" cy="26" r="11" fill="#C5CBD3"/><circle cx="61" cy="30" r="10.5" fill="#C5CBD3"/><circle cx="70" cy="40" r="10" fill="#C5CBD3"/><circle cx="26" cy="52" r="8.5" fill="#C5CBD3"/><circle cx="74" cy="52" r="8.5" fill="#C5CBD3"/><circle cx="50" cy="56" r="25" fill="#FFE1CC"/><circle cx="41" cy="56" r="2.8" fill="#4A2E1F"/><circle cx="59" cy="56" r="2.8" fill="#4A2E1F"/><circle cx="35.5" cy="64" r="3.6" fill="#FFB0BC"/><circle cx="64.5" cy="64" r="3.6" fill="#FFB0BC"/><path d="M44 66q6 5 12 0" fill="none" stroke="#4A2E1F" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#C5CBD3"/><circle cx="50" cy="35" r="7.5" fill="#C5CBD3"/><circle cx="62" cy="38" r="7" fill="#C5CBD3"/></g><g class="sb-wave"><rect x="105" y="44" width="5" height="16" rx="2.5" fill="#FFE1CC"/><rect x="110.5" y="41" width="5" height="18" rx="2.5" fill="#FFE1CC"/><rect x="116" y="42" width="5" height="17" rx="2.5" fill="#FFE1CC"/><rect x="121.5" y="46" width="4.6" height="14" rx="2.3" fill="#FFE1CC"/><ellipse cx="114" cy="64" rx="10.5" ry="9" fill="#FFE1CC"/><rect x="99" y="56" width="5" height="13" rx="2.5" transform="rotate(-35 101 62)" fill="#FFE1CC"/></g></svg>';
+const GRAN_WAVE = '<svg viewBox="16 26 114 114" aria-hidden="true"><path d="M28 140c0-24 18-38 42-38s42 14 42 38z" fill="#A6EEF0"/><line x1="98" y1="112" x2="114" y2="74" stroke="#A6EEF0" stroke-width="13" stroke-linecap="round"/><g transform="translate(22,19) scale(.96)"><circle cx="30" cy="40" r="10" fill="#C5CBD3"/><circle cx="39" cy="30" r="10.5" fill="#C5CBD3"/><circle cx="50" cy="26" r="11" fill="#C5CBD3"/><circle cx="61" cy="30" r="10.5" fill="#C5CBD3"/><circle cx="70" cy="40" r="10" fill="#C5CBD3"/><circle cx="26" cy="52" r="8.5" fill="#C5CBD3"/><circle cx="74" cy="52" r="8.5" fill="#C5CBD3"/><circle cx="50" cy="56" r="25" fill="#FFE1CC"/><circle cx="41" cy="56" r="2.8" fill="#4A2E1F"/><circle cx="59" cy="56" r="2.8" fill="#4A2E1F"/><circle cx="35.5" cy="64" r="3.6" fill="#FFB0BC"/><circle cx="64.5" cy="64" r="3.6" fill="#FFB0BC"/><path d="M44 66q6 5 12 0" fill="none" stroke="#4A2E1F" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="38" r="7" fill="#C5CBD3"/><circle cx="50" cy="35" r="7.5" fill="#C5CBD3"/><circle cx="62" cy="38" r="7" fill="#C5CBD3"/></g><g class="sb-wave"><rect x="105" y="44" width="5" height="16" rx="2.5" fill="#FFE1CC"/><rect x="110.5" y="41" width="5" height="18" rx="2.5" fill="#FFE1CC"/><rect x="116" y="42" width="5" height="17" rx="2.5" fill="#FFE1CC"/><rect x="121.5" y="46" width="4.6" height="14" rx="2.3" fill="#FFE1CC"/><ellipse cx="114" cy="64" rx="10.5" ry="9" fill="#FFE1CC"/><rect x="99" y="56" width="5" height="13" rx="2.5" transform="rotate(-35 101 62)" fill="#FFE1CC"/></g></svg>';
 function render(name){
   const me = OWNER, pt = other(me);
   $('navTheirLb').textContent = NAME[other(OWNER)];
@@ -915,6 +915,8 @@ function bmToggle(part){ if (BM.closing) return; const i = BM.sel.indexOf(part);
 $('bodyMap').addEventListener('click', e => { const p = e.target.closest('.bp'); if (p) bmToggle(p.getAttribute('data-part')); });
 $('bodyMap').addEventListener('keydown', e => { const p = e.target.closest('.bp'); if (p && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); bmToggle(p.getAttribute('data-part')); } });
 $('bmDone').onclick = () => { if (!BM.sel.length) return; BM.closing = true; today[OWNER].pain = BM.sel.slice(); showSent('pain', 'yes', {parts:BM.sel.slice()}); };
+/* 아픈 곳이 없으면: 몸 그림에서 바로 '안 아파요'로 대답 */
+$('bmNone').onclick = () => { if (BM.closing) return; BM.closing = true; BM.sel = []; REC.cancel(); REC.pain = null; today[OWNER].pain = []; showSent('pain', 'no', {parts:[]}); };
 $('bmCancel').onclick = () => { BM.sel = []; REC.cancel(); REC.pain = null; go('home'); };
 
 /* ---------- sent ---------- */
@@ -1012,7 +1014,7 @@ function bounce(el, analyser, stopIf){
 function setupVoice(btn){
   /* 마이크를 누르면 듣기 시작 → [보내기]를 눌러야 보내져요, [취소]는 버려요 */
   const ic = () => btn.querySelector('svg');
-  const ui = on => { btn.classList.toggle('rec', on); $('voiceLb').textContent = on ? '듣고 있어요' : '눌러서 말하기'; $('vActs').classList.toggle('on', on); $('clipClose').style.display = on ? 'none' : ''; };
+  const ui = on => { btn.classList.toggle('rec', on); $('voiceLb').textContent = on ? '말하면 녹음돼요' : '눌러서 말하기'; $('vActs').classList.toggle('on', on); $('clipClose').style.display = on ? 'none' : ''; };
   let noMic = false;
   btn.onclick = async () => {
     if (V.recording) return; try { actx(); } catch(err){}
@@ -1223,20 +1225,11 @@ const RULES = {
     const eOk = (e, w) => e && e.y < B.sy - .2*B.sw && Math.abs(e.x - hc.x) < 1.7*B.sw && (!w || w.y < B.sy);
     return wOk(B.lw || B.lw2) || wOk(B.rw || B.rw2) || eOk(B.lel, B.lw || B.lw2) || eOk(B.rel, B.rw || B.rw2);
   },
-  /* 두 손 모아 볼에 대기: 두 손을 포개거나 모아서 얼굴(볼)에 대면 돼요.
-     두 손목이 모두 보이고(흐릿해도 됨), 서로 가깝고, 둘 다 얼굴 높이·얼굴 근처면 인식. 얼굴 가운데에 포개 대도 돼요 */
+  /* 잘게요(볼에 대기): 한 손이든 두 손이든 볼 옆(얼굴 높이·얼굴 근처)에 대고 있으면 돼요. 4초 유지해야 인식 */
   cheek: B => {
     if (!(B.face && B.sc)) return false;
-    const lw = B.lw || B.lw2, rw = B.rw || B.rw2;
-    const near = w => w.y > B.face.y - .7*B.sc && w.y < B.face.y + 1.0*B.sc && Math.abs(w.x - B.face.x) < 1.3*B.sc;
-    if (lw && rw) return dd(lw, rw) < .6*B.sc && near(lw) && near(rw);   /* 양쪽 볼에 따로 대면 손목이 멀어서 빠져요 */
-    /* 두 손을 꼭 포개면 뒤쪽 손목이 가려져 안 잡혀요.
-       한 손목이 얼굴에 있고, 안 보이는 쪽 팔꿈치가 얼굴 쪽으로 접혀 올라와 있으면 '가려진 손'으로 봐요.
-       (그 손을 내리고 있으면 팔꿈치가 아래·바깥에 있어서 빠져요) */
-    const w = lw || rw, el = lw ? B.rel : B.lel;
-    if (!w || !el || !B.sw || !near(w)) return false;
-    const folded = el.y < B.sy + .75*B.sw && Math.abs(el.x - B.face.x) < .8*B.sw;
-    return folded;
+    const near = w => w && w.y > B.face.y - .7*B.sc && w.y < B.face.y + 1.0*B.sc && Math.abs(w.x - B.face.x) < 1.3*B.sc;
+    return near(B.lw || B.lw2) || near(B.rw || B.rw2);
   },
   chest: B => !!(B.sw && B.lw && B.rw) && [B.lw, B.rw].every(w => w.y > B.sy && w.y < B.sy + 1.3*B.sw && w.x > Math.min(B.ls.x, B.rs.x) - .1*B.sw && w.x < Math.max(B.ls.x, B.rs.x) + .1*B.sw) && dd(B.lw, B.rw) < .35*B.sw,
   /* 양손 모아 내밀기(몸 점): 두 손목이 가슴 높이에서 가깝고, 팔꿈치가 손목보다 바깥으로 벌어짐(보이면) */
@@ -1274,7 +1267,7 @@ function reversals(vals, thr){
 }
 let HOLD = {start:0}, NOSE = [], WAVE = [[],[]], GHEAD = 0, ARMED = true;
 function resetHold(){ HOLD = {start:0}; NOSE = []; WAVE = [[],[]]; HWAVE = []; ARMED = true; NOD_LAST = 0; NOD_RESET_T = 0; }
-const HOLD_MS = {head:4000, circle:900, cheek:1000, chest:1500, ok:1500};
+const HOLD_MS = {head:4000, circle:900, cheek:4000, chest:1500, ok:1500};  /* 잘게요는 4초 */
 
 /* sketch.js 가 매 예측마다 부르는 함수 */
 /* ---------- 손 인식 결과로 판단하는 규칙 (손만 보여도) ----------
@@ -1304,9 +1297,7 @@ const HRULES = {
   /* 두 손 모아 볼에 대기: 두 손이 모두 보이고, 가깝고, 얼굴 높이·얼굴 옆 */
   cheek: (H, B) => { if (!B.face || !H.length) return false;
     const near = h => h.c.y > B.face.y - 2*h.size && h.c.y < B.face.y + 2.5*h.size && Math.abs(h.c.x - B.face.x) < 4.5*h.size;
-    if (H.length >= 2) return dd(H[0].c, H[1].c) < 3*avgSize(H) && H.every(near);   /* 포개면 두 손이 겹쳐 가까워요 */
-    /* 두 손을 딱 붙이면 손 인식이 한 손으로 합쳐 볼 때가 있어요 → 몸 점에서 두 손목이 다 보이면 두 손으로 쳐요 */
-    return H.length === 1 && near(H[0]) && RULES.cheek(B); },
+    return H.some(near); },   /* 한 손이든 두 손이든 볼 옆에 있으면 돼요 */
   /* 가슴에 두 손: 두 손이 가깝고 얼굴보다 확실히 아래, 가운데 */
   chest: (H, B) => H.length >= 2 && B.face && dd(H[0].c, H[1].c) < 3.2*avgSize(H) &&
     H.every(h => h.c.y > B.face.y + 3*h.size) && Math.abs((H[0].c.x + H[1].c.x)/2 - B.face.x) < 3.5*avgSize(H),
@@ -1357,8 +1348,9 @@ const NOD_GAP = 1000;  /* 움직임 사이가 1초 넘게 끊기면 처음부터
    - 끄덕: 눈(과 귀)에 비해 코가 아래로 내려갔다 올라오는 것 (고개를 숙였다 드는 회전)
    - 도리: 눈(과 귀) 가운데에서 코가 좌우로 벗어나는 것 (고개를 돌리는 회전)
    크기는 정면일 때 눈 사이 = 1. 카메라 점 떨림보다 훨씬 커야 세요 */
-const NOD_THR = {q:.22, r:.3, w:.25, v:.4};
+const NOD_THR = {q:.22, r:.3, w:.15, v:.24};  /* 도리도리(w·v)는 눈 사이의 15%로 낮춰서 가볍게 저어도 돼요 */
 const NOD_MINPX = 3.5;  /* 아무리 멀리 있어도 이만큼(px)은 움직여야 해요 */
+const NOD_MINPX_H = 2;  /* 도리도리용 */
 let NOD_LAST = 0, NOD_RESET_T = 0;
 function revTimes(vals, ts, thr){
   /* 기준보다 크게 움직인 것만 세고, 방향이 바뀐 시각들을 돌려줘요 */
@@ -1395,7 +1387,8 @@ function nodShake(now, B){
   const earOK = NOSE.filter(p => p.rp !== null).length > NOSE.length*.8;
   const T = NOSE.map(p => p.t), sig = k => sm(NOSE.map(p => p[k+'p'] === null ? (p.qp*0) : p[k+'p']/norm[k]));
   const S = {q:sig('q'), w:sig('w'), r:earOK ? sig('r') : sig('q').map(() => 0), v:earOK ? sig('v') : sig('w').map(() => 0)};
-  const thr = k => Math.max(NOD_THR[k], NOD_MINPX/norm[k]);
+  /* 화면이 200px이라 얼굴이 작게 잡혀요. 도리도리는 최소 움직임도 2px로 낮춰야 실제로 15%가 돼요 */
+  const thr = k => Math.max(NOD_THR[k], (k === 'w' || k === 'v' ? NOD_MINPX_H : NOD_MINPX)/norm[k]);
   const R = {}; Object.keys(S).forEach(k => R[k] = runInfo(revTimes(S[k], T, thr(k)), now));
   const best = (a, b) => R[a].n >= R[b].n ? R[a] : R[b];
   const V = best('q','r'), H = best('w','v');
@@ -1469,7 +1462,9 @@ function check(now, B){
   /* OK는 손가락을 볼 수 있으면 손가락 모양으로만 판단 (손바닥만 들어도 되던 문제 방지) */
   if (key === 'ok' && HANDLM.state === 'ready' && B.H.length && !hasClass('ok')) ok = HRULES.ok(B.H, B);
   /* 양손 모아 내밀기도 손이 보이면 손 모양(손등인지)으로만 판단 */
-  if (key === 'circle' && HANDLM.state === 'ready' && B.H.length && !hasClass('circle')) ok = HRULES.circle(B.H, B);
+  /* 손 인식이 켜져 있으면 두 손이 다 보이고 손등일 때만 돼요.
+     예전에는 손이 안 잡힌 순간엔 몸 점(팔 위치)만 보거나, 티처블 머신이 '동그라미'라고 하면 손바닥이어도 통과했어요 */
+  if (key === 'circle' && HANDLM.state === 'ready') ok = HRULES.circle(B.H, B);
   if (!ok && HRULES[key]) ok = HRULES[key](B.H, B);
   if (!ok){ HOLD.start = 0; $('holdBar').style.width = '0'; $('holdText').textContent = '따라 해 보세요'; return; }
   const ms = key === 'head' ? 4000 : hasClass(key) ? 0 : (HOLD_MS[key] || 1000);
@@ -1524,13 +1519,14 @@ const SYNC = {
     ['grandma','grandson'].forEach(who => root.child('asks/'+R2[who]).on('value', sn => {
       const v = sn.val() || {}, before = asked[who].map(a => a.id);
       asked[who].length = 0; Object.keys(v).sort((a, b) => v[a].t - v[b].t).forEach(id => asked[who].push({id, from:FROM_R[v[id].from]}));
-      if (who === OWNER) asked[who].forEach(a => { if (before.indexOf(a.id) === -1 && v[a.id].t > this.t0) toastAsk(a.id); });
+      if (who === OWNER) asked[who].forEach(a => { if (before.indexOf(a.id) === -1 && v[a.id].t > this.t0) toastAsk(a.id, v[a.id].t); });
       refresh();
     }));
     root.child('events').orderByChild('t').startAt(this.t0 - 36*3600*1000).on('child_added', async sn => {
       const e = sn.val(); if (!e || FROM_R[e.to] !== OWNER) return;
       const x = {type:e.type, text:e.text || '', from:FROM_R[e.from], t:e.t, item:e.item, frames:e.frames, re:e.re || '', reItem:e.reItem || ''};
       if (e.type === 'clip' && e.item){
+        if (e.t > this.t0) cancelDiff(e.item);  /* 영상 알림만 남기기 */
         const k = e.clip || keyOf(new Date(e.t));
         const ck = e.from+'/'+k+'/'+e.item; CLIPT[ck] = Math.max(CLIPT[ck] || 0, e.t || 0);
         if (!e.frames){ const v = await getClip(e.from, k, e.item, e.t); if (!v) return; x.frames = v.frames; }
@@ -1605,9 +1601,25 @@ function refresh(){ if (['home','my','their','talk','week','settings','peer','ch
 
 /* ---------- 상대 소식 알림 카드 (위에서 내려옴) ---------- */
 const TQ = []; let TBUSY = false;
-function toast(o){ TQ.push(o); if (!TBUSY) nextToast(); }
+/* 알림은 '지금 둘 다 켜 두고 있을 때' 방금 일어난 일만 띄워요.
+   - 화면이 꺼져 있거나 다른 탭이면 띄우지 않고 버려요
+   - 30초 넘게 지난 일(잠자기·인터넷 끊김 뒤 한꺼번에 도착한 것)은 띄우지 않아요
+   - 여러 개가 겹치면 줄 세우지 않고 가장 최근 것 하나만 보여 줘요 */
+let QUIET_UNTIL = 0;
+const quietNow = () => { QUIET_UNTIL = Date.now() + 4000; TQ.length = 0; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) quietNow(); });
+window.addEventListener('online', quietNow);
+window.addEventListener('focus', () => { if (Date.now() - (window.__lastBlur || 0) > 30000) quietNow(); });
+window.addEventListener('blur', () => { window.__lastBlur = Date.now(); });
+function toast(o){
+  const now = Date.now();
+  if (document.hidden || now < QUIET_UNTIL) return;
+  if (o.t && now - o.t > 30000) return;
+  o.at = now; TQ.length = 0; TQ.push(o); if (!TBUSY) nextToast();
+}
 function nextToast(){
-  const o = TQ.shift(); if (!o){ TBUSY = false; return; } TBUSY = true;
+  let o = TQ.shift(); while (o && Date.now() - o.at > 15000) o = TQ.shift();
+  if (!o){ TBUSY = false; return; } TBUSY = true;
   const el = $('toast');
   el.className = 'toast' + (o.alert ? ' alert' : '');
   el.innerHTML = '<span class="t-ic">'+o.icon+'</span><span class="t-tx"><span class="t-who">'+esc(o.who || NAME[other(OWNER)]+'의 소식')+'</span><span class="t-main">'+esc(o.main)+'</span></span>'+(o.btn ? '<button class="t-btn" type="button">'+esc(o.btn)+'</button>' : '');
@@ -1620,29 +1632,34 @@ function nextToast(){
 }
 /* 알림 효과음 없음 */
 function chime(){ return; try { const c = actx(), t = c.currentTime; [660, 880].forEach((f, i) => { const g = c.createGain(), os = c.createOscillator(); os.frequency.value = f; os.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.0001, t+i*.15); g.gain.exponentialRampToValueAtTime(.15, t+i*.15+.02); g.gain.exponentialRampToValueAtTime(.0001, t+i*.15+.35); os.start(t+i*.15); os.stop(t+i*.15+.4); }); } catch(e){} }
+/* 할머니가 포즈로 대답하면 대답(바로)과 영상(몇 초 뒤)이 따로 와서 알림이 두 번 떴어요.
+   대답 알림은 잠깐 기다렸다가, 그사이 같은 항목 영상이 오면 영상 알림 하나만 띄워요 */
+const DIFF_WAIT = {};
+function laterToast(id, o){ clearTimeout(DIFF_WAIT[id]); DIFF_WAIT[id] = setTimeout(() => { delete DIFF_WAIT[id]; toast(o); }, 8000); }
+function cancelDiff(id){ if (DIFF_WAIT[id]){ clearTimeout(DIFF_WAIT[id]); delete DIFF_WAIT[id]; } }
 function diffToast(ov, nv){
   const pt = NAME[other(OWNER)];
   ['condition','meal','med','sleep'].forEach(id => {
     if (nv[id] && nv[id] !== ov[id]){
       const it = ITEM[id], w = id === 'condition' ? (nv[id] === 'yes' ? '괜찮아요' : '좀 힘들어요') : (nv[id] === 'yes' ? it.yes : it.no);
-      toast({icon:'<span class="layer grow">'+IC[id](nv[id], 'ic')+'</span>', who:pt+' · '+it.label, main:w+(nv[id] === 'yes' && id !== 'condition' ? ' ✓' : ''), alert:nv[id] === 'no' && id === 'condition', go:'their', say:pt+', '+w});
+      laterToast(id, {icon:'<span class="layer grow">'+IC[id](nv[id], 'ic')+'</span>', who:pt+' · '+it.label, main:w+(nv[id] === 'yes' && id !== 'condition' ? ' ✓' : ''), alert:nv[id] === 'no' && id === 'condition', go:'their', say:pt+', '+w});
     }
   });
-  if (nv.arm > 0 && nv.arm !== ov.arm) toast({icon:IC.arm(nv.arm, 'ic'), who:pt+' · 밤잠', main:'잘 잤어요', go:'their', say:pt+', 잘 잤어요'});
-  if (nv.pain.length && nv.pain.join() !== ov.pain.join()) toast({icon:IC.pain(nv.pain, 'ic'), who:pt+' · 아픈 곳', main:painText(nv.pain), alert:true, go:'their', say:pt+', '+painText(nv.pain), ms:9000});
+  if (nv.arm > 0 && nv.arm !== ov.arm) laterToast('arm', {icon:IC.arm(nv.arm, 'ic'), who:pt+' · 밤잠', main:'잘 잤어요', go:'their', say:pt+', 잘 잤어요'});
+  if (nv.pain.length && nv.pain.join() !== ov.pain.join()) laterToast('pain', {icon:IC.pain(nv.pain, 'ic'), who:pt+' · 아픈 곳', main:painText(nv.pain), alert:true, go:'their', say:pt+', '+painText(nv.pain), ms:9000});
 }
 function toastEvent(x){
-  const pt = NAME[other(OWNER)];
+  const pt = NAME[other(OWNER)], T = o => toast(Object.assign(o, {t:x.t}));  /* 보낸 시각을 붙여서 늦게 온 건 거르기 */
   if (isG() && ['love','greet','voice','custom'].indexOf(x.type) !== -1) return;  /* 할머니: 답장은 홈의 큰 카드로만 */
-  if (x.type === 'love') toast({icon:'<span class="layer t-fly">'+IC.heart(null, 'ic')+'</span><span class="layer t-stamp">'+IC.stamp(null, 'ic')+'</span>', who:pt+'의 답장', main:'하트 도장이 찍혔어요', go:HOMEV()});
-  else if (x.type === 'greet') toast({icon:'<span class="layer t-shake">'+IC.wave(null, 'ic')+'</span>', who:pt+'의 인사', main:greetWord(), go:HOMEV(), say:greetWord()});
-  else if (x.type === 'custom') toast({icon:'<span class="layer grow">'+IC.custom(null, 'ic')+'</span>', who:pt+'의 몸짓', main:'"'+x.text+'"', go:HOMEV(), say:x.text});
-  else if (x.type === 'status'){ PEER_NEW = true; toast({icon:'<span class="layer grow">'+recvIcon(x)+'</span>', who:pt+'의 대답', main:x.text || '', go:'peer', say:pt+', '+(x.text || '')}); }
-  else if (x.type === 'clip') toast({icon:'<img src="'+x.frames[0]+'" alt="">', who:pt+'의 대답', main:x.text || '대답이 왔어요', btn:'보기', ms:12000, act:() => openClip(x.frames, x.text || '', x.text, x.item)});
-  else if (x.type === 'voice') toast({icon:'<span class="layer">'+IC.mic(null, 'ic')+'</span>', who:pt+'의 목소리', main:'목소리가 왔어요', btn:'듣기', ms:12000, act:el => playVoice(x, el.querySelector('.t-ic svg'))});
+  if (x.type === 'love') T({icon:'<span class="layer t-fly">'+IC.heart(null, 'ic')+'</span><span class="layer t-stamp">'+IC.stamp(null, 'ic')+'</span>', who:pt+'의 답장', main:'하트 도장이 찍혔어요', go:HOMEV()});
+  else if (x.type === 'greet') T({icon:'<span class="layer t-shake">'+IC.wave(null, 'ic')+'</span>', who:pt+'의 인사', main:greetWord(), go:HOMEV(), say:greetWord()});
+  else if (x.type === 'custom') T({icon:'<span class="layer grow">'+IC.custom(null, 'ic')+'</span>', who:pt+'의 몸짓', main:'"'+x.text+'"', go:HOMEV(), say:x.text});
+  else if (x.type === 'status'){ PEER_NEW = true; T({icon:'<span class="layer grow">'+recvIcon(x)+'</span>', who:pt+'의 대답', main:x.text || '', go:'peer', say:pt+', '+(x.text || '')}); }
+  else if (x.type === 'clip') T({icon:'<img src="'+x.frames[0]+'" alt="">', who:pt+'의 대답', main:x.text || '대답이 왔어요', btn:'보기', ms:12000, act:() => openClip(x.frames, x.text || '', x.text, x.item)});
+  else if (x.type === 'voice') T({icon:'<span class="layer">'+IC.mic(null, 'ic')+'</span>', who:pt+'의 목소리', main:'목소리가 왔어요', btn:'듣기', ms:12000, act:el => playVoice(x, el.querySelector('.t-ic svg'))});
 }
-function toastAsk(id){
-  toast({icon:'<span class="layer">'+askIcon(id).replace('ic" style="width:48px;height:48px','ic')+'</span>', who:ga(other(OWNER))+' 물어봤어요', main:askText(id), btn:'대답하기', ms:12000, say:askText(id), act:() => { if (cur === 'pose' || cur === 'pain') return; if (!isG()) return go('their'); if (id === 'pain') startPose('pain', 'pain'); else openQ(id); }});
+function toastAsk(id, t){
+  toast({t,icon:'<span class="layer">'+askIcon(id).replace('ic" style="width:48px;height:48px','ic')+'</span>', who:ga(other(OWNER))+' 물어봤어요', main:askText(id), btn:'대답하기', ms:12000, say:askText(id), act:() => { if (cur === 'pose' || cur === 'pain') return; if (!isG()) return go('their'); if (id === 'pain') startPose('pain', 'pain'); else openQ(id); }});
 }
 
 /* ---------- 시작 화면: 누가 쓰나요? (할머니 / 나) → 가족 방에 바로 연결 ---------- */
